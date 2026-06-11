@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MIR4 Boss Timer - Interface HUD Oficial</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght=600;700&family=Rajdhani:wght=500;600;700&display=swap');
+
+        :root {
+            --bg-main: #0c0d12;
+            --bg-panel: #161923;
+            --bg-card: #141721;
+            --border-gold: #bf953f;
+            --text-gold: #e5c158;
+            --text-light: #f0f2f5;
+            --text-muted: #808799;
+            --neon-green: #00ff66;
+            --neon-red: #ff3333;
+            --blue-accent: #1c324a;
+        }
+
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-light);
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            font-family: 'Cinzel', serif;
+            font-size: 2.2rem;
+            margin: 0;
+            background: linear-gradient(to right, #fff, var(--text-gold), #fff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        header p {
+            color: var(--text-muted);
+            margin: 5px 0 0 0;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* BARRA DE MENU SUPERIOR */
+        .top-navigation {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 1250px;
+            background: #11141d;
+            border: 1px solid rgba(191, 149, 63, 0.4);
+            border-radius: 30px;
+            padding: 6px 20px;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.8), 0 5px 15px rgba(0,0,0,0.5);
+            margin-bottom: 25px;
+            box-sizing: border-box;
+        }
+
+        .filter-tabs {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-tabs span {
+            font-family: 'Cinzel', serif;
+            color: var(--text-gold);
+            font-size: 0.9rem;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: 700;
+            font-size: 1rem;
+            padding: 6px 16px;
+            cursor: pointer;
+            border-radius: 15px;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .tab-btn:hover, .tab-btn.active {
+            color: #000;
+            background: linear-gradient(135deg, #bf953f, #fcf6ba, #b38728);
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(229, 193, 88, 0.4);
+        }
+
+        .search-container input {
+            background: #191e2b;
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 8px 15px;
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 1rem;
+            outline: none;
+            width: 200px;
+            transition: all 0.3s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--text-gold);
+            box-shadow: 0 0 8px rgba(229, 193, 88, 0.2);
+        }
+
+        /* COLUNAS MAIN */
+        .main-hud {
+            display: flex;
+            width: 100%;
+            max-width: 1250px;
+            gap: 20px;
+        }
+
+        /* SIDEBAR */
+        .sidebar {
+            width: 240px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .side-panel {
+            background: var(--bg-panel);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            padding: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+        }
+
+        .panel-title {
+            font-family: 'Cinzel', serif;
+            font-size: 0.95rem;
+            color: var(--text-gold);
+            margin-bottom: 12px;
+            border-bottom: 1px solid rgba(191, 149, 63, 0.2);
+            padding-bottom: 5px;
+            letter-spacing: 0.5px;
+        }
+
+        /* PAINEL DE BOSSES VIVOS */
+        .live-panel {
+            border: 1px solid rgba(255, 51, 51, 0.3) !important;
+            background: linear-gradient(180deg, #1e1315 0%, #161923 100%);
+        }
+
+        .live-item {
+            background: rgba(255, 30, 30, 0.1);
+            border: 1px solid rgba(255, 51, 51, 0.3);
+            border-radius: 4px;
+            padding: 10px;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .live-item:hover {
+            background: rgba(255, 30, 30, 0.2);
+        }
+
+        .live-title {
+            font-weight: bold;
+            color: #fff;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .live-status {
+            color: var(--neon-red);
+            font-weight: bold;
+            animation: pulse-red 1s infinite alternate;
+        }
+
+        .live-desc {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-top: 3px;
+        }
+
+        @keyframes pulse-red {
+            from { opacity: 0.5; text-shadow: 0 0 2px rgba(255,51,51,0); }
+            to { opacity: 1; text-shadow: 0 0 8px rgba(255,51,51,0.8); }
+        }
+
+        .audio-btn {
+            width: 100%;
+            background: #1c261a;
+            border: 1px solid #339944;
+            border-radius: 6px;
+            color: #66ff88;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: bold;
+            font-size: 1rem;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .audio-btn.muted {
+            background: #261a1a;
+            border-color: #993333;
+            color: #ff6666;
+        }
+
+        .progress-box {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 6px;
+            padding: 12px;
+            text-align: center;
+            border: 1px solid rgba(0, 255, 102, 0.1);
+        }
+
+        .progress-box .counter {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px rgba(0, 255, 102, 0.3);
+            margin-bottom: 5px;
+        }
+
+        .progress-box .label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .clear-btn {
+            background: #231215;
+            border: 1px solid #993333;
+            border-radius: 6px;
+            color: #ff6666;
+            font-family: 'Rajdhani', sans-serif;
+            font-weight: bold;
+            font-size: 0.9rem;
+            padding: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+        }
+
+        .clear-btn:hover {
+            background: #ff3333;
+            color: #fff;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+        }
+
+        .map-btn {
+            background: #1a2233;
+            border: 1px solid var(--border-gold);
+            border-radius: 6px;
+            color: var(--text-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            padding: 12px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .map-btn:hover {
+            background: var(--text-gold);
+            color: #000;
+            box-shadow: 0 0 15px rgba(229, 193, 88, 0.3);
+        }
+
+        /* GRID DE CARDS */
+        .grid-container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(45%, 1fr));
+            gap: 20px;
+            align-content: flex-start;
+        }
+
+        .card {
+            background: var(--bg-panel);
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.05);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 200px;
+            transition: border-color 0.3s, opacity 0.3s, box-shadow 0.3s;
+        }
+
+        .card-top-bar {
+            background: linear-gradient(90deg, #121c2b 0%, #1a2636 100%);
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .card-top-bar:hover {
+            background: linear-gradient(90deg, #16253a 0%, #223249 100%);
+        }
+
+        .card-boss-name {
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            font-weight: bold;
+            letter-spacing: 1px;
+            color: #fff;
+        }
+
+        .top-bar-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .card-lvl-badge {
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #fff;
+            background: rgba(255,255,255,0.1);
+        }
+
+        .weekly-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--text-gold);
+            border-radius: 4px;
+            background: transparent;
+            cursor: pointer;
+            position: relative;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .weekly-checkbox:checked {
+            background: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 8px var(--neon-green);
+        }
+
+        .weekly-checkbox:checked::after {
+            content: '✓';
+            font-size: 14px;
+            color: #000;
+            font-weight: bold;
+            position: absolute;
+            top: -2px;
+            left: 2px;
+        }
+
+        /* Cores das Badges */
+        .card.lvl-140 .card-lvl-badge { background: #4f709c; }
+        .card.lvl-141 .card-lvl-badge { background: #5d9c59; }
+        .card.lvl-143 .card-lvl-badge { background: #3085c3; }
+        .card.lvl-150 .card-lvl-badge { background: #7b66b3; }
+        .card.lvl-155 .card-lvl-badge { background: #b35175; }
+
+        .card-body {
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 1.05rem;
+            color: #b5bdcf;
+        }
+
+        .info-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .info-label {
+            color: var(--text-muted);
+            width: 80px;
+        }
+
+        .card-footer-timer {
+            padding: 15px;
+            text-align: center;
+            background: rgba(0,0,0,0.3);
+            border-top: 1px solid rgba(255,255,255,0.02);
+        }
+
+        .footer-next-title {
+            font-family: 'Cinzel', serif;
+            font-size: 1.6rem;
+            color: #fff;
+            margin-bottom: 2px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .footer-countdown {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        /* ESTADO IMINENTE */
+        .card.imminent {
+            border-color: rgba(255, 51, 51, 0.4);
+            box-shadow: 0 0 20px rgba(255, 51, 51, 0.15);
+        }
+        .card.imminent .footer-next-title {
+            color: var(--neon-red);
+            text-shadow: 0 0 10px rgba(255, 51, 51, 0.4);
+        }
+        .card.imminent .footer-countdown {
+            color: #ff8888;
+        }
+
+        /* ESTADO CONCLUÍDO SEMANAL */
+        .card.completed {
+            border-color: rgba(0, 255, 102, 0.25) !important;
+            opacity: 0.45;
+            box-shadow: none;
+        }
+        .card.completed .footer-next-title {
+            color: #60a377 !important;
+            text-shadow: none !important;
+        }
+        .card.completed .card-top-bar {
+            background: linear-gradient(90deg, #0d1a12 0%, #122419 100%);
+        }
+
+        @media (max-width: 900px) {
+            .main-hud { flex-direction: column; }
+            .sidebar { width: 100%; }
+            .grid-container { grid-template-columns: 1fr; }
+            .top-navigation { flex-direction: column; gap: 15px; border-radius: 15px; }
+            .filter-tabs { flex-wrap: wrap; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>MIR4 BOSS TIMER</h1>
+        <p>Fuso Horário de Brasília (UTC-3) | Atualizado em tempo real</p>
+    </header>
+
+    <div class="top-navigation">
+        <div class="filter-tabs">
+            <span>SELECIONE O NÍVEL:</span>
+            <button class="tab-btn active" onclick="filterByTab('all', this)">Todos</button>
+            <button class="tab-btn" onclick="filterByTab('140-', this)">140-</button>
+            <button class="tab-btn" onclick="filterByTab('141+', this)">141+</button>
+            <button class="tab-btn" onclick="filterByTab('143+', this)">143+</button>
+            <button class="tab-btn" onclick="filterByTab('150+', this)">150+</button>
+            <button class="tab-btn" onclick="filterByTab('155+', this)">155+</button>
+        </div>
+        <div class="search-container">
+            <input type="text" id="bossSearch" placeholder="Nome do boss..." oninput="updateHUD()">
+        </div>
+    </div>
+
+    <div class="main-hud">
+        
+        <div class="sidebar">
+            <button id="audioToggleBtn" class="audio-btn" onclick="toggleAudioGlobal()">
+                <span>🔊</span> <span>Áudio: Ativado</span>
+            </button>
+
+            <div class="side-panel live-panel">
+                <div class="panel-title" style="color: var(--neon-red);">⚔️ Nascidos Agora (Vivos)</div>
+                <div id="liveBossesContainer">
+                    <div style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 10px;">Nenhum boss ativo no momento</div>
+                </div>
+            </div>
+
+            <div class="side-panel">
+                <div class="panel-title">Progresso da Semana</div>
+                <div class="progress-box">
+                    <div id="weeklyCounter" class="counter">0 / 0</div>
+                    <div class="label">Bosses Abatidos</div>
+                </div>
+            </div>
+
+            <button class="clear-btn" onclick="resetWeeklyList()">
+                🔄 Resetar Abates Semanais
+            </button>
+            
+            <button class="map-btn">
+                <span>🗺️</span>
+                <span>VEJA O MAPA</span>
+            </button>
+        </div>
+
+        <div class="grid-container" id="bossGrid"></div>
+    </div>
+
+    <script>
+        let currentTabFilter = 'all';
+        let isAudioEnabled = true;
+        let activeAudioAlerts = {};
+
+        const bossData = [
+            { id: "mata", lvl: "140-", class: "lvl-140", world: "L3W1", map: "Bullface Forest", boss: "Mata", times: ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"] },
+            { id: "touro_trovejante", lvl: "140-", class: "lvl-140", world: "L3W1", map: "Demon Bull Temple 1F", boss: "Touro Trovejante", times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
+            { id: "rei_touros_malvados", lvl: "140-", class: "lvl-140", world: "L3W1", map: "Bullface King's Sanctuary", boss: "Rei dos Touros Malvados", times: ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"] },
+            { id: "velho_ermo", lvl: "140-", class: "lvl-140", world: "L3W8", map: "Whitemaur Sealing Circle", boss: "Velho do Ermo", times: ["01:00", "05:00", "09:00", "13:00", "17:00", "21:00"] },
+            
+            { id: "taehyul", lvl: "141+", class: "lvl-141", world: "L3W7", map: "Taehyul's Garden", boss: "Taehyul", times: ["01:00", "03:00", "05:00", "07:00", "09:00", "11:00", "13:00", "15:00", "17:00", "19:00", "21:00", "23:00"] },
+            { id: "yiun", lvl: "141+", class: "lvl-141", world: "L3W7", map: "Demoniac Cult Hall", boss: "Yiun", times: ["02:00", "05:00", "08:00", "11:00", "14:00", "17:00", "20:00", "23:00"] },
+            { id: "santidade_nefariox", lvl: "141+", class: "lvl-141", world: "L3W4", map: "Phantasia Desert", boss: "Santidade Inabalável Nefariox", times: ["00:00", "02:00", "04:00", "06:00", "08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"] },
+            { id: "kurilaica", lvl: "141+", class: "lvl-141", world: "L3W4", map: "Overlord Sealing Circle", boss: "Kurilaica", times: ["00:00", "03:00", "06:00", "09:00", "12:00", "15:00", "18:00", "21:00"] },
+            
+            { id: "juhui", lvl: "143+", class: "lvl-143", world: "L3W2", map: "Redmoon Mountain", boss: "Juhui", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+            { id: "faluk", lvl: "143+", class: "lvl-143", world: "L3W5", map: "Great Sabuk Wall", boss: "Faluk", times: ["00:30", "03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30"] },
+            { id: "assombracao_destruidora", lvl: "143+", class: "lvl-143", world: "L3W5", map: "Illusion Temple", boss: "Assombração Destruidora de Histórias", times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
+
+            { id: "gyo_besta", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Nefariox Necropolis", boss: "Gyo da Besta", times: ["02:30", "08:30", "14:30", "20:30"] },
+            { id: "imperador_tatu", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Viperbeast Plain", boss: "Imperador Tatu Sombrio", times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
+            { id: "bodoo", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Viperbeast Plain", boss: "Bodoo", times: ["03:30", "09:30", "15:30", "21:30"] },
+            { id: "mara", lvl: "150+", class: "lvl-150", world: "L3W3", map: "Rockcut Tomb", boss: "Mara", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+            { id: "asura_bicheon", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Bicheon Town", boss: "Asura de Bicheon", times: ["04:30", "10:30", "16:30", "22:30"] },
+            { id: "cheol_mokgang", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Bicheon Town", boss: "Cheol Mokgang", times: ["00:30", "02:30", "04:30", "06:30", "08:30", "10:30", "12:30", "14:30", "16:30", "18:30", "20:30", "22:30"] },
+            { id: "wuihan", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Phantom Woods", boss: "Wuihan", times: ["05:30", "11:30", "17:30", "23:30"] },
+            { id: "hong_yeom", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Abisso da Mina Demoníaca", boss: "Hong Yeom Transformada", times: ["01:30", "03:30", "05:30", "07:30", "09:30", "11:30", "13:30", "15:30", "17:30", "19:30", "21:30", "23:30"] },
+            { id: "yeti", lvl: "150+", class: "lvl-150", world: "L3W6", map: "Bicheon Labyrinth", boss: "Yeti", times: ["00:30", "06:30", "12:30", "18:30"] },
+
+            { id: "jihwa", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Unseo Town", boss: "Jihwa", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+            { id: "tatu_gigante", lvl: "155+", class: "lvl-155", world: "L1W1", map: "7 Valleys Mountain", boss: "Tatu Gigante", times: ["00:30", "03:30", "06:30", "09:30", "12:30", "15:30", "18:30", "21:30"] },
+            { id: "yaksha", lvl: "155+", class: "lvl-155", world: "L1W1", map: "7 Valleys Mountain", boss: "Yaksha", times: ["03:30", "09:30", "15:30", "21:30"] },
+            { id: "bulhu", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Flame Island", boss: "Bulhu", times: ["04:30", "10:30", "16:30", "22:30"] },
+            { id: "bolota_m1", lvl: "155+", class: "lvl-155", world: "L1W1", map: "Flame Island", boss: "Bolota Mapa 1", times: ["03:00", "09:00", "15:00", "21:00"] },
+            { id: "gwe_mukang", lvl: "155+", class: "lvl-155", world: "L1W2", map: "9 Dragon Ice Field", boss: "Gwe Mukang", times: ["05:30", "11:30", "17:30", "23:30"] },
+            { id: "do_maeongryong", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Underground Jail", boss: "Do Maeongryong", times: ["00:30", "06:30", "12:30", "18:30"] },
+            { id: "molgrash", lvl: "155+", class: "lvl-155", world: "L1W2", map: "Underground Jail", boss: "Molgrash", times: ["01:30", "04:30", "07:30", "10:30", "13:30", "16:30", "19:30", "22:30"] },
+            { id: "wi_gwangryeong", lvl: "155+", class: "lvl-155", world: "L1W2", map: "9 Dragon Palace", boss: "Wi Gwangryeong", times: ["02:30", "05:30", "08:30", "11:30", "14:30", "17:30", "20:30", "23:30"] },
+            { id: "bolota_m2", lvl: "155+", class: "lvl-155", world: "L1W2", map: "9 Dragon Palace", boss: "Bolota Mapa 2", times: ["05:00", "11:00", "17:00", "23:00"] }
+        ];
+
+        function toggleAudioGlobal() {
+            isAudioEnabled = !isAudioEnabled;
+            const btn = document.getElementById('audioToggleBtn');
+            if (isAudioEnabled) {
+                btn.className = "audio-btn";
+                btn.innerHTML = `<span>🔊</span> <span>Áudio: Ativado</span>`;
+            } else {
+                btn.className = "audio-btn muted";
+                btn.innerHTML = `<span>破坏🔇</span> <span>Áudio: Desativado</span>`;
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function playVoiceAlert(bossName) {
+            if (!isAudioEnabled) return;
+            const textToSpeak = `Atenção, o boss ${bossName} vai nascer em cinco minutos!`;
+            const utterance = new SpeechSynthesisUtterance(textToSpeak);
+            utterance.lang = 'pt-BR';
+            utterance.rate = 1.1;
+            window.speechSynthesis.speak(utterance);
+        }
+
+        function filterByTab(lvl, element) {
+            currentTabFilter = lvl;
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            element.classList.add('active');
+            updateHUD();
+        }
+
+        function toggleBossStatus(bossId) {
+            const currentStatus = localStorage.getItem(`mir4_boss_${bossId}`) === 'true';
+            localStorage.setItem(`mir4_boss_${bossId}`, currentStatus ? 'false' : 'true');
+            updateHUD();
+        }
+
+        function resetWeeklyList() {
+            if (confirm("Deseja zerar toda a sua lista de abates semanais?")) {
+                bossData.forEach(item => {
+                    localStorage.removeItem(`mir4_boss_${item.id}`);
+                });
+                updateHUD();
+            }
+        }
+
+        function calculateWeeklyProgress() {
+            let killed = 0;
+            bossData.forEach(item => {
+                if (localStorage.getItem(`mir4_boss_${item.id}`) === 'true') {
+                    killed++;
+                }
+            });
+            document.getElementById('weeklyCounter').innerText = `${killed} / ${bossData.length}`;
+        }
+
+        function updateHUD() {
+            calculateWeeklyProgress();
+
+            const grid = document.getElementById('bossGrid');
+            const liveContainer = document.getElementById('liveBossesContainer');
+            const searchInput = document.getElementById('bossSearch').value.toLowerCase();
+            
+            const now = new Date();
+            const currentHours = now.getHours();
+            const currentMinutes = now.getMinutes();
+            
+            // Gerar string do horário atual para comparação
+            const currentTimeStr = `${String(currentHours).padStart(2, '0')}:${String(currentMinutes).padStart(2, '0')}`;
+
+            let liveBossesHtml = '';
+            let processed = [];
+
+            bossData.forEach(item => {
+                const isCompleted = localStorage.getItem(`mir4_boss_${item.id}`) === 'true';
+                
+                // Mapeia os horários e calcula a diferença
+                let nextTimeStr = item.times[0]; 
+                let isNextDay = true;
+                let activeSpawnTime = null;
+
+                // Loop para verificar se algum nasceu nos últimos 15 minutos
+                item.times.forEach(t => {
+                    const [th, tm] = t.split(':').map(Number);
+                    let spawnDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), th, tm, 0);
+                    
+                    // Caso o spawn tenha sido no final do dia anterior (janela cruza meia-noite)
+                    if (currentHours === 0 && th === 23) {
+                        spawnDate.setDate(spawnDate.getDate() - 1);
+                    }
+
+                    let ageMs = now - spawnDate;
+                    // Se o boss nasceu e está dentro da janela de 15 minutos (900.000 ms)
+                    if (ageMs >= 0 && ageMs <= 15 * 60 * 1000) {
+                        activeSpawnTime = t;
+                    }
+                });
+
+                // Se o boss está vivo AGORA e não foi concluído na semana, joga ele para o painel de vivos
+                if (activeSpawnTime && !isCompleted) {
+                    liveBossesHtml += `
+                        <div class="live-item" onclick="toggleBossStatus('${item.id}')" title="Clique para marcar como abatido">
+                            <div class="live-title">
+                                <span>${item.boss.toUpperCase()}</span>
+                                <span class="live-status">⚠️ VIVO</span>
+                            </div>
+                            <div class="live-desc">Nasceu às ${activeSpawnTime} no mapa ${item.map}</div>
+                        </div>
+                    `;
+                }
+
+                // Encontra o PRÓXIMO nascimento futuro para o card comum
+                for (let t of item.times) {
+                    if (t > currentTimeStr) {
+                        nextTimeStr = t;
+                        isNextDay = false;
+                        break;
+                    }
+                }
+
+                const [nextH, nextM] = nextTimeStr.split(':').map(Number);
+                let targetDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), nextH, nextM, 0);
+                if (isNextDay) targetDate.setDate(targetDate.getDate() + 1);
+
+                processed.push({ ...item, nextTimeStr, diffMs: targetDate - now });
+            });
+
+            // Atualiza o painel lateral de bosses vivos
+            if (liveBossesHtml !== '') {
+                liveContainer.innerHTML = liveBossesHtml;
+            } else {
+                liveContainer.innerHTML = `<div style="color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 10px;">Nenhum boss ativo no momento</div>`;
+            }
+
+            // Ordenação dos cards por proximidade
+            processed.sort((a, b) => a.diffMs - b.diffMs);
+            grid.innerHTML = '';
+
+            processed.forEach(item => {
+                if (currentTabFilter !== 'all' && item.lvl !== currentTabFilter) return;
+                if (searchInput && !item.boss.toLowerCase().includes(searchInput)) return;
+
+                const isCompleted = localStorage.getItem(`mir4_boss_${item.id}`) === 'true';
+
+                let diffHrs = Math.floor(item.diffMs / 3600000);
+                let diffMins = Math.floor((item.diffMs % 3600000) / 60000);
+                let diffSecs = Math.floor((item.diffMs % 60000) / 1000);
+
+                const hStr = String(diffHrs).padStart(2, '0');
+                const mStr = String(diffMins).padStart(2, '0');
+                const sStr = String(diffSecs).padStart(2, '0');
+
+                // MONITORAMENTO DOS 5 MINUTOS EXATOS PARA O ALERTA SONORO
+                if (!isCompleted && diffHrs === 0 && diffMins === 5) {
+                    const alertKey = `${item.id}_${item.nextTimeStr}`;
+                    if (!activeAudioAlerts[alertKey]) {
+                        playVoiceAlert(item.boss);
+                        activeAudioAlerts[alertKey] = true;
+                    }
+                }
+
+                let statusClass = '';
+                if (isCompleted) {
+                    statusClass = 'completed';
+                } else if (diffHrs === 0 && diffMins < 5) {
+                    statusClass = 'imminent';
+                }
+
+                const card = document.createElement('div');
+                card.className = `card ${item.class} ${statusClass}`;
+                card.innerHTML = `
+                    <div class="card-top-bar" onclick="toggleBossStatus('${item.id}')" title="Clique no cabeçalho para marcar/desmarcar">
+                        <span class="card-boss-name">${item.boss.toUpperCase()}</span>
+                        <div class="top-bar-right">
+                            <span class="card-lvl-badge">LVL: ${item.lvl}</span>
+                            <input type="checkbox" id="check-${item.id}" class="weekly-checkbox" 
+                                ${isCompleted ? 'checked' : ''} disabled>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="info-row"><span class="info-label">👤 Boss:</span> <span>${item.boss}</span></div>
+                        <div class="info-row"><span class="info-label">📍 Mapa:</span> <span>${item.map}</span></div>
+                        <div class="info-row"><span class="info-label">🗺️ Mundo:</span> <span>${item.world}</span></div>
+                        <div class="info-row"><span class="info-label">⏰ Respawns:</span> <span>${item.times.length} vezes ao dia</span></div>
+                    </div>
+                    <div class="card-footer-timer">
+                        <div class="footer-next-title">${isCompleted ? 'CONCLUÍDO ESTA SEMANA' : 'PRÓXIMO: ' + item.nextTimeStr}</div>
+                        <div class="footer-countdown">${isCompleted ? '✓ Abatido' : 'Falta: ' + hStr + ':' + mStr + ':' + sStr}</div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        updateHUD();
+        setInterval(updateHUD, 1000);
+    </script>
+</body>
+</html>
